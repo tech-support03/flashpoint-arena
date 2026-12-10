@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flashpoint Arena</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A fast browser arena shooter with private rooms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22none%22 stroke=%22%23ff7a3d%22 stroke-width=%223%22/%3E%3Cpath d=%22M16 2v9M16 21v9M2 16h9M21 16h9%22 stroke=%22%23ff7a3d%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="scope"></div>
+  <div id="dmgdir"></div>
+  <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+  <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="topbar"><div id="scoreA"></div><div id="timer">0:00</div><div id="scoreB"></div></div>
+  <div id="modeinfo"></div>
+  <div id="killfeed"></div>
+  <div id="notice"></div>
+  <div id="bottomleft"><div id="hpnum">100</div><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="bottomright">
+    <div id="ammo"><span id="mag">0</span><span id="magmax">/0</span></div>
+    <div id="wname"></div>
+    <div id="reloadbar"><div id="reloadfill"></div></div>
+  </div>
+  <div id="death" class="hidden"><div class="big">ELIMINATED</div><div id="killedby"></div><div id="respawnin"></div></div>
+  <div id="scoreboard" class="hidden"></div>
+  <div id="endscreen" class="hidden"></div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="panel">
+    <h1 class="logo">FLASH<span>POINT</span></h1>
+    <div class="tag">private arena shooter</div>
+    <label class="field">Callsign <input id="nameInput" maxlength="14" spellcheck="false"></label>
+    <div class="label">Primary weapon</div>
+    <div id="weaponPick" class="picks"></div>
+    <div class="tabs"><button data-tab="host" class="active">Host match</button><button data-tab="join">Join match</button></div>
+    <div id="tab-host" class="tabpane">
+      <div class="row">
+        <label class="field">Mode
+          <select id="modeSel">
+            <option value="ffa">Free-for-All</option>
+            <option value="tdm">Team Deathmatch</option>
+            <option value="arsenal">Arsenal (gun progression)</option>
+          </select></label>
+        <label class="field">Map <select id="mapSel"></select></label>
+      </div>
+      <div class="row">
+        <label class="field">Bots <select id="botSel"></select></label>
+        <label class="field">Time
+          <select id="timeSel"><option value="180">3 min</option><option value="300" selected>5 min</option><option value="480">8 min</option><option value="600">10 min</option></select></label>
+        <label class="field">Kill limit
+          <select id="limitSel"><option value="auto">Auto</option><option value="10">10</option><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="60">60</option></select></label>
+      </div>
+      <button id="hostBtn" class="primary">Create private room</button>
+      <button id="offlineBtn" class="ghost">Practice offline vs bots</button>
+    </div>
+    <div id="tab-join" class="tabpane hidden">
+      <input id="codeInput" class="code" placeholder="ROOM CODE" maxlength="5" spellcheck="false" autocomplete="off">
+      <button id="joinBtn" class="primary">Join room</button>
+      <p class="hint">Ask the host for their 5-character code or invite link.</p>
+    </div>
+    <div id="status"></div>
+    <div class="controls">
+      <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>C</kbd> crouch / slide</span><span><kbd>Space</kbd> jump</span>
+      <span><kbd>LMB</kbd> fire</span><span><kbd>RMB</kbd> aim</span><span><kbd>R</kbd> reload</span><span><kbd>1</kbd><kbd>2</kbd><kbd>Q</kbd> swap</span>
+      <span><kbd>Tab</kbd> scores</span><span><kbd>Esc</kbd> menu</span>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <div id="roomInfo"></div>
+    <button id="resumeBtn" class="primary">Click to play</button>
+    <div class="label">Primary weapon (next spawn)</div>
+    <div id="weaponPick2" class="picks"></div>
+    <label class="slider">Sensitivity <input type="range" id="sensR" min="0.2" max="3" step="0.05"><span id="sensRVal"></span></label>
+    <label class="slider">Field of view <input type="range" id="fovR" min="65" max="110" step="1"><span id="fovRVal"></span></label>
+    <label class="slider">Volume <input type="range" id="volR" min="0" max="1" step="0.05"><span id="volRVal"></span></label>
+    <button id="leaveBtn" class="ghost">Leave match</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
